@@ -1,0 +1,54 @@
+[
+  {
+    "sku": "TMBLR20",
+    "name": "Insulated Tumbler 20oz",
+    "category": "Drinkware",
+    "unitsPerBox": 50,
+    "boxLength": 24,
+    "boxWidth": 16,
+    "boxHeight": 16,
+    "boxWeight": 38,
+    "productUrl": "https://www.imprintid.com/category/drinkware"
+  },
+  {
+    "sku": "PBKM17",
+    "name": "Proton Aluminum 4000 mAh Power Bank w/ Cable",
+    "category": "Electronics",
+    "unitsPerBox": 40,
+    "boxLength": 18,
+    "boxWidth": 14,
+    "boxHeight": 12,
+    "boxWeight": 22,
+    "productUrl": "https://www.imprintid.com/product/proton-aluminum-4000-mah-high-capacity-power-bank-w-cable/pbkm17"
+  },
+  {
+    "sku": "TOTE12",
+    "name": "Non-Woven Tote Bag",
+    "category": "Bags",
+    "unitsPerBox": 100,
+    "boxLength": 22,
+    "boxWidth": 18,
+    "boxHeight": 14,
+    "boxWeight": 28
+  },
+  {
+    "sku": "CAPFLEX",
+    "name": "Structured Flex Fit Cap",
+    "category": "Headwear",
+    "unitsPerBox": 144,
+    "boxLength": 26,
+    "boxWidth": 20,
+    "boxHeight": 18,
+    "boxWeight": 42
+  },
+  {
+    "sku": "MUG11",
+    "name": "Ceramic Mug 11oz",
+    "category": "Drinkware",
+    "unitsPerBox": 36,
+    "boxLength": 20,
+    "boxWidth": 16,
+    "boxHeight": 14,
+    "boxWeight": 32
+  }
+]

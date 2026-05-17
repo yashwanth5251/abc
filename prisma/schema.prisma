@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ShipmentStatus {
+  DRAFT
+  QUOTED
+  BOOKED
+  ARCHIVED
+}
+
+enum PalletType {
+  STANDARD_48X40
+  CUSTOM
+}
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  name          String?
+  company       String?
+  savedQuotes   SavedQuote[]
+  shipments     Shipment[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Commodity {
+  id                   String     @id @default(cuid())
+  name                 String     @unique
+  category             String
+  suggestedFreightClass Int
+  nmfcCode             String?
+  densityHint          String?
+  shipments            Shipment[]
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+}
+
+model PalletConfiguration {
+  id             String       @id @default(cuid())
+  name           String
+  type           PalletType   @default(STANDARD_48X40)
+  lengthIn       Float        @default(48)
+  widthIn        Float        @default(40)
+  heightLimitIn  Float        @default(96)
+  weightLbs      Float        @default(20)
+  maxWeightLbs   Float        @default(2500)
+  shipments      Shipment[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Shipment {
+  id                       String               @id @default(cuid())
+  userId                   String?
+  commodityId              String?
+  palletConfigurationId    String?
+  commodityName            String
+  commodityCategory        String
+  nmfcCode                 String?
+  enteredFreightClass      Int?
+  calculatedFreightClass   Int
+  totalUnits               Int
+  unitsPerBox              Int
+  totalBoxes               Int
+  boxLengthIn              Float
+  boxWidthIn               Float
+  boxHeightIn              Float
+  boxWeightLbs             Float
+  palletLengthIn           Float
+  palletWidthIn            Float
+  palletWeightLbs          Float
+  overhangAllowanceIn      Float                @default(3)
+  palletsRequired          Int
+  boxesPerLayer            Int
+  layersPerPallet          Int
+  totalWeightLbs           Float
+  productWeightLbs         Float
+  densityLbsPerCubicFt     Float
+  palletizedLengthIn       Float
+  palletizedWidthIn        Float
+  palletizedHeightIn       Float
+  overhangLengthIn         Float                @default(0)
+  overhangWidthIn          Float                @default(0)
+  stackable                Boolean              @default(true)
+  hazmat                   Boolean              @default(false)
+  fragile                  Boolean              @default(false)
+  status                   ShipmentStatus        @default(DRAFT)
+  quoteConfidence          Int                   @default(82)
+  costEstimateLow          Float?
+  costEstimateHigh         Float?
+  user                     User?                 @relation(fields: [userId], references: [id])
+  commodity                Commodity?            @relation(fields: [commodityId], references: [id])
+  palletConfiguration      PalletConfiguration?  @relation(fields: [palletConfigurationId], references: [id])
+  savedQuotes              SavedQuote[]
+  createdAt                DateTime              @default(now())
+  updatedAt                DateTime              @updatedAt
+}
+
+model SavedQuote {
+  id              String    @id @default(cuid())
+  userId          String?
+  shipmentId      String
+  title           String
+  carrierName     String?
+  estimatedCost   Float?
+  transitDays     Int?
+  quotePayload    Json?
+  user            User?     @relation(fields: [userId], references: [id])
+  shipment        Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
