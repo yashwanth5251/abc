@@ -67,23 +67,18 @@ export const useContainerPackingStore = create<ContainerPackingStore>((set, get)
   plan: buildPlan(defaultContainer, defaultReadyBoxes),
   animationStep: 0,
   isAnimating: false,
-  setContainer: (container) =>
-    set({
-      container,
-      plan: buildPlan(container, get().boxes),
-      animationStep: 0
-    }),
-  setBoxes: (boxes) =>
-    set({
-      boxes,
-      plan: buildPlan(get().container, boxes),
-      animationStep: 0
-    }),
-  recalculate: () =>
-    set({
-      plan: buildPlan(get().container, get().boxes),
-      animationStep: 0
-    }),
+  setContainer: (container) => {
+    const plan = buildPlan(container, get().boxes);
+    set({ container, plan, animationStep: plan.placements.length });
+  },
+  setBoxes: (boxes) => {
+    const plan = buildPlan(get().container, boxes);
+    set({ boxes, plan, animationStep: plan.placements.length });
+  },
+  recalculate: () => {
+    const plan = buildPlan(get().container, get().boxes);
+    set({ plan, animationStep: plan.placements.length });
+  },
   setAnimationStep: (animationStep) => set({ animationStep }),
   setIsAnimating: (isAnimating) => set({ isAnimating }),
   resetExample: () =>
