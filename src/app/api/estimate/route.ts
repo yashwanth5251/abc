@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 
 import { requestCarrierQuotes } from "@/lib/freight/carrier-integrations";
 import { estimateShipment } from "@/lib/freight/estimator";
+import { requestLiveQuote } from "@/lib/freight/live-quote";
 import { buildQuoteConfidence, hasValidRouting } from "@/lib/freight/quote-confidence";
-import { requestWarpLtlQuote } from "@/lib/freight/warp-client";
 import { shipmentInputSchema } from "@/lib/validations/shipment";
 
 export async function POST(request: Request) {
@@ -15,10 +15,10 @@ export async function POST(request: Request) {
   }
 
   const estimate = estimateShipment(parsed.data);
-  const warpQuote = await requestWarpLtlQuote(parsed.data, estimate);
+  const liveQuote = await requestLiveQuote(parsed.data, estimate);
   const quoteConfidence = buildQuoteConfidence(
     estimate,
-    warpQuote,
+    liveQuote,
     hasValidRouting(parsed.data.originZip, parsed.data.destinationZip)
   );
   const carrierQuotes = await requestCarrierQuotes({
@@ -31,10 +31,10 @@ export async function POST(request: Request) {
     estimate: {
       ...estimate,
       quoteConfidence,
-      costEstimateLow: warpQuote.priceUsd ?? estimate.costEstimateLow,
-      costEstimateHigh: warpQuote.priceUsd ?? estimate.costEstimateHigh
+      costEstimateLow: liveQuote.priceUsd ?? estimate.costEstimateLow,
+      costEstimateHigh: liveQuote.priceUsd ?? estimate.costEstimateHigh
     },
-    warpQuote,
+    liveQuote,
     carrierQuotes
   });
 }

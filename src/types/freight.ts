@@ -14,6 +14,7 @@ export type AccessorialRequirements = {
 };
 
 export type FreightEstimatorInput = {
+  commodityCatalogId?: string;
   commodityName: string;
   commodityCategory: string;
   nmfcCode?: string;
@@ -97,7 +98,9 @@ export type FreightEstimate = PalletPlan & {
   cubicFeet: number;
   density: number;
   estimatedFreightClass: number;
-  classSource: "commodity" | "density" | "entered";
+  classSource: "commodity" | "density" | "entered" | "nmfc";
+  nmfcDensitySub?: number;
+  suggestedFreightClass?: number;
   readinessScore: number;
   quoteConfidence: number;
   costEstimateLow: number;
@@ -105,18 +108,12 @@ export type FreightEstimate = PalletPlan & {
   recommendations: string[];
 };
 
-export type WarpQuoteResult = {
+export type LiveQuoteResult = {
   status: "success" | "error";
-  quoteId?: string;
   priceUsd?: number;
   transitDays?: number;
   pickupDate?: string;
   deliveryDate?: string;
-  expiresAt?: string;
-  quoteTier?: string;
-  bookingUrl?: string;
-  includedAccessorials?: string[];
-  laneId?: string;
+  laneMiles?: number;
   message?: string;
-  source: "warp";
 };

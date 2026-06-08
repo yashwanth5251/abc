@@ -1,6 +1,6 @@
 import type { FreightEstimate, FreightEstimatorInput } from "@/types/freight";
 
-import { requestWarpLtlQuote } from "@/lib/freight/warp-client";
+import { requestLiveQuote } from "@/lib/freight/live-quote";
 
 export type CarrierQuoteRequest = {
   input: FreightEstimatorInput;
@@ -8,37 +8,33 @@ export type CarrierQuoteRequest = {
 };
 
 export type CarrierQuoteResponse = {
-  carrier: "Warp";
+  carrier: "LTL Network";
   status: "available" | "error";
   message: string;
   priceUsd?: number;
   transitDays?: number;
-  quoteId?: string;
-  bookingUrl?: string;
 };
 
 export async function requestCarrierQuotes(request: CarrierQuoteRequest): Promise<CarrierQuoteResponse[]> {
-  const warpQuote = await requestWarpLtlQuote(request.input, request.estimate);
+  const liveQuote = await requestLiveQuote(request.input, request.estimate);
 
-  if (warpQuote.status === "success") {
+  if (liveQuote.status === "success") {
     return [
       {
-        carrier: "Warp",
+        carrier: "LTL Network",
         status: "available",
-        message: `Live all-inclusive LTL quote${warpQuote.transitDays ? ` · ${warpQuote.transitDays} transit days` : ""}.`,
-        priceUsd: warpQuote.priceUsd,
-        transitDays: warpQuote.transitDays,
-        quoteId: warpQuote.quoteId,
-        bookingUrl: warpQuote.bookingUrl
+        message: `Linehaul quote${liveQuote.transitDays ? ` · ${liveQuote.transitDays} transit days` : ""}.`,
+        priceUsd: liveQuote.priceUsd,
+        transitDays: liveQuote.transitDays
       }
     ];
   }
 
   return [
     {
-      carrier: "Warp",
+      carrier: "LTL Network",
       status: "error",
-      message: warpQuote.message ?? "Warp quote unavailable for this lane."
+      message: liveQuote.message ?? "Quote unavailable for this lane."
     }
   ];
 }

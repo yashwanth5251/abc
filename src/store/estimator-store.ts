@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 import { estimateShipment } from "@/lib/freight/estimator";
 import { defaultAccessorials } from "@/lib/freight/accessorials";
-import type { FreightEstimate, FreightEstimatorInput, WarpQuoteResult } from "@/types/freight";
+import type { FreightEstimate, FreightEstimatorInput, LiveQuoteResult } from "@/types/freight";
 
 function defaultPickupDate(): string {
   const date = new Date();
@@ -11,9 +11,10 @@ function defaultPickupDate(): string {
 }
 
 export const defaultShipmentInput: FreightEstimatorInput = {
-  commodityName: "Tumblers",
-  commodityCategory: "Housewares",
-  nmfcCode: "156600",
+  commodityCatalogId: "bottles-cups-tumblers",
+  commodityName: "Bottles, Cups, or Tumblers",
+  commodityCategory: "Drinkware",
+  nmfcCode: "028670-07",
   freightClass: undefined,
   totalUnits: 500,
   unitsPerBox: 50,
@@ -36,7 +37,7 @@ export const defaultShipmentInput: FreightEstimatorInput = {
   accessorials: defaultAccessorials
 };
 
-type WarpQuotePayload = {
+type LiveQuotePayload = {
   input: FreightEstimatorInput;
   estimate: FreightEstimate;
 };
@@ -44,24 +45,24 @@ type WarpQuotePayload = {
 type EstimatorStore = {
   input: FreightEstimatorInput;
   estimate: FreightEstimate;
-  warpQuote: WarpQuoteResult | null;
-  warpQuoteStatus: "idle" | "loading" | "success" | "error";
+  liveQuote: LiveQuoteResult | null;
+  liveQuoteStatus: "idle" | "loading" | "success" | "error";
   setInput: (input: FreightEstimatorInput) => void;
   resetExample: () => void;
-  refreshWarpQuote: (
-    payload: WarpQuotePayload | null,
-    status?: EstimatorStore["warpQuoteStatus"],
+  refreshLiveQuote: (
+    payload: LiveQuotePayload | null,
+    status?: EstimatorStore["liveQuoteStatus"],
     requestId?: number
   ) => Promise<void>;
 };
 
-let latestWarpRequestId = 0;
+let latestQuoteRequestId = 0;
 
 export const useEstimatorStore = create<EstimatorStore>((set, get) => ({
   input: defaultShipmentInput,
   estimate: estimateShipment(defaultShipmentInput),
-  warpQuote: null,
-  warpQuoteStatus: "idle",
+  liveQuote: null,
+  liveQuoteStatus: "idle",
   setInput: (input) =>
     set({
       input,
@@ -71,71 +72,70 @@ export const useEstimatorStore = create<EstimatorStore>((set, get) => ({
     set({
       input: defaultShipmentInput,
       estimate: estimateShipment(defaultShipmentInput),
-      warpQuote: null,
-      warpQuoteStatus: "idle"
+      liveQuote: null,
+      liveQuoteStatus: "idle"
     }),
-  refreshWarpQuote: async (payload, status, requestId) => {
+  refreshLiveQuote: async (payload, status, requestId) => {
     if (!payload) {
-      set({ warpQuote: null, warpQuoteStatus: status ?? "idle" });
+      set({ liveQuote: null, liveQuoteStatus: status ?? "idle" });
       return;
     }
 
-    const activeRequestId = requestId ?? ++latestWarpRequestId;
-    latestWarpRequestId = activeRequestId;
+    const activeRequestId = requestId ?? ++latestQuoteRequestId;
+    latestQuoteRequestId = activeRequestId;
 
-    const currentQuote = get().warpQuote;
+    const currentQuote = get().liveQuote;
     if (currentQuote?.status !== "success") {
-      set({ warpQuoteStatus: "loading" });
+      set({ liveQuoteStatus: "loading" });
     }
 
     try {
-      const response = await fetch("/api/warp/quote", {
+      const response = await fetch("/api/quote/live", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload.input)
       });
 
-      if (activeRequestId !== latestWarpRequestId) {
+      if (activeRequestId !== latestQuoteRequestId) {
         return;
       }
 
       if (!response.ok) {
         set({
-          warpQuote: {
+          liveQuote: {
             status: "error",
-            source: "warp",
-            message: "Unable to fetch a live Warp quote."
+            message: "Unable to calculate quote for this lane."
           },
-          warpQuoteStatus: "error"
+          liveQuoteStatus: "error"
         });
         return;
       }
 
       const data = (await response.json()) as {
         estimate: FreightEstimate;
-        warpQuote: WarpQuoteResult;
+        liveQuote: LiveQuoteResult;
       };
 
-      if (activeRequestId !== latestWarpRequestId) {
+      if (activeRequestId !== latestQuoteRequestId) {
         return;
       }
 
       set({
-        warpQuote: data.warpQuote,
-        warpQuoteStatus: data.warpQuote.status === "success" ? "success" : "error"
+        estimate: data.estimate,
+        liveQuote: data.liveQuote,
+        liveQuoteStatus: data.liveQuote.status === "success" ? "success" : "error"
       });
     } catch {
-      if (activeRequestId !== latestWarpRequestId) {
+      if (activeRequestId !== latestQuoteRequestId) {
         return;
       }
 
       set({
-        warpQuote: {
+        liveQuote: {
           status: "error",
-          source: "warp",
-          message: "Unable to reach the Warp quote service."
+          message: "Unable to calculate quote right now."
         },
-        warpQuoteStatus: "error"
+        liveQuoteStatus: "error"
       });
     }
   }

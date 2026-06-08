@@ -1,0 +1,76 @@
+[
+  {
+    "id": "athletic-sporting-goods",
+    "name": "Athletic or Sporting Goods, NOI",
+    "category": "Sporting Goods",
+    "nmfcCode": "15520-",
+    "defaultFreightClass": 50,
+    "densityBased": true
+  },
+  {
+    "id": "backpacks-traveling-bags",
+    "name": "Backpacks or Traveling Bags",
+    "category": "Bags",
+    "nmfcCode": "187645-",
+    "defaultFreightClass": 50,
+    "densityBased": true
+  },
+  {
+    "id": "bottles-cups-tumblers",
+    "name": "Bottles, Cups, or Tumblers",
+    "category": "Drinkware",
+    "nmfcCode": "028670-07",
+    "defaultFreightClass": 92.5,
+    "densityBased": true
+  },
+  {
+    "id": "cloth-fabric-textiles",
+    "name": "Cloth, Fabric, Dry Goods or Textiles",
+    "category": "Textiles",
+    "nmfcCode": "49260-",
+    "nmfcItems": ["49261", "49263"],
+    "defaultFreightClass": 50,
+    "densityBased": true,
+    "notes": "Subject to Item 170 — class determined by shipment density (Subs 1–13)."
+  },
+  {
+    "id": "hard-coolers",
+    "name": "Hard Coolers, NOI",
+    "category": "Outdoor",
+    "nmfcCode": "53125-",
+    "defaultFreightClass": 50,
+    "densityBased": true
+  },
+  {
+    "id": "paper-goods",
+    "name": "Paper Goods or Articles, NOI",
+    "category": "Paper",
+    "nmfcCode": "153900-",
+    "defaultFreightClass": 50,
+    "densityBased": true
+  },
+  {
+    "id": "tape-measure",
+    "name": "Tape Measure",
+    "category": "Tools",
+    "nmfcCode": "186600-",
+    "defaultFreightClass": 50,
+    "densityBased": true
+  },
+  {
+    "id": "tote-bags",
+    "name": "Tote Bags, NOI",
+    "category": "Bags",
+    "nmfcCode": "20580-",
+    "defaultFreightClass": 50,
+    "densityBased": true
+  },
+  {
+    "id": "umbrellas-folded",
+    "name": "Umbrellas, Folded, In Boxes",
+    "category": "Accessories",
+    "nmfcCode": "188100-01",
+    "defaultFreightClass": 100,
+    "densityBased": false
+  }
+]

@@ -85,7 +85,9 @@ export function estimateShipment(input: FreightEstimatorInput): FreightEstimate 
   );
   const density = calculateDensity(totalWeight, cubicFeet);
   const classEstimate = estimateFreightClass({
+    commodityCatalogId: input.commodityCatalogId,
     commodityName: input.commodityName,
+    nmfcCode: input.nmfcCode,
     density,
     enteredFreightClass: input.freightClass
   });
@@ -102,6 +104,8 @@ export function estimateShipment(input: FreightEstimatorInput): FreightEstimate 
     density,
     estimatedFreightClass: classEstimate.freightClass,
     classSource: classEstimate.source,
+    nmfcDensitySub: classEstimate.densitySub,
+    suggestedFreightClass: classEstimate.suggestedFreightClass,
     readinessScore,
     quoteConfidence,
     costEstimateLow: costEstimate.low,
@@ -111,6 +115,16 @@ export function estimateShipment(input: FreightEstimatorInput): FreightEstimate 
 
   return {
     ...estimate,
-    recommendations: appendPalletRecommendations(buildRecommendations(input, estimate), estimate)
+    recommendations: appendPalletRecommendations(
+      [
+        ...buildRecommendations(input, estimate),
+        ...(input.nmfcCode && estimate.nmfcDensitySub
+          ? [
+              `NMFC ${input.nmfcCode} rated at density sub ${estimate.nmfcDensitySub} → class ${estimate.estimatedFreightClass}.`
+            ]
+          : [])
+      ],
+      estimate
+    )
   };
 }

@@ -22,6 +22,7 @@ const accessorialSchema = z.object({
 
 export const shipmentInputSchema = z
   .object({
+    commodityCatalogId: z.string().optional(),
     commodityName: z.string().min(2, "Commodity name is required"),
     commodityCategory: z.string().min(2, "Commodity category is required"),
     nmfcCode: z.string().optional(),

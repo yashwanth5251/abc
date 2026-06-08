@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImprintIdProductLookup } from "@/components/estimator/imprintid-product-lookup";
+import { CommodityCatalogPicker } from "@/components/estimator/commodity-catalog-picker";
 import { accessorialOptions } from "@/lib/freight/accessorials";
 import { defaultShipmentInput, useEstimatorStore } from "@/store/estimator-store";
 import type { FreightEstimatorInput } from "@/types/freight";
@@ -61,6 +62,7 @@ export function ShipmentForm() {
   }, [setInput, watch]);
 
   const palletType = watch("palletType");
+  const commodityCatalogId = watch("commodityCatalogId");
 
   useEffect(() => {
     if (palletType === "STANDARD_48X40") {
@@ -110,12 +112,13 @@ export function ShipmentForm() {
       <CardContent>
         <form className="grid gap-5" onSubmit={handleSubmit(onSubmit)}>
           <ImprintIdProductLookup setValue={setValue} />
+          <CommodityCatalogPicker catalogId={commodityCatalogId} setValue={setValue} />
 
           <div className="rounded-xl border bg-muted/20 p-4">
             <div className="mb-4">
               <h3 className="font-semibold">Lane & pickup</h3>
               <p className="text-sm text-muted-foreground">
-                Ship-from and ship-to ZIP codes power live Warp LTL quotes and quote confidence.
+                Ship-from and ship-to ZIP codes are used to calculate lane distance and linehaul pricing.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
@@ -135,7 +138,7 @@ export function ShipmentForm() {
             <div className="mb-4">
               <h3 className="font-semibold">Accessorial requirements</h3>
               <p className="text-sm text-muted-foreground">
-                Select any special services needed at pickup or delivery. Warp quotes are all-inclusive for many common accessorials.
+                Select any special services needed at pickup or delivery.
               </p>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
@@ -159,17 +162,18 @@ export function ShipmentForm() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <Field label="Commodity Name" error={errors.commodityName?.message}>
-              <Input {...register("commodityName")} placeholder="Tumblers" />
+            <Field label="Description" error={errors.commodityName?.message}>
+              <Input {...register("commodityName")} placeholder="Bottles, Cups, or Tumblers" />
             </Field>
-            <Field label="Commodity Category" error={errors.commodityCategory?.message}>
-              <Input {...register("commodityCategory")} placeholder="Housewares" />
+            <Field label="Category" error={errors.commodityCategory?.message}>
+              <Input {...register("commodityCategory")} placeholder="Drinkware" />
             </Field>
-            <Field label="NMFC / Freight Class">
+            <Field label="NMFC / Class override">
               <div className="grid grid-cols-2 gap-2">
-                <Input {...register("nmfcCode")} placeholder="NMFC" />
-                <Input {...register("freightClass")} type="number" placeholder="Class" />
+                <Input {...register("nmfcCode")} placeholder="028670-07" />
+                <Input {...register("freightClass")} type="number" step="0.5" placeholder="Auto" />
               </div>
+              <p className="text-xs text-muted-foreground">Leave class blank to use density-based NMFC rating.</p>
             </Field>
           </div>
 

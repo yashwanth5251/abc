@@ -73,18 +73,3 @@ export const accessorialOptions: Array<{
 export function listSelectedAccessorials(accessorials: AccessorialRequirements): string[] {
   return accessorialOptions.filter((option) => accessorials[option.key]).map((option) => option.label);
 }
-
-export function accessorialsToWarpPayload(accessorials: AccessorialRequirements): Record<string, boolean> {
-  return {
-    liftgate_pickup: accessorials.liftgatePickup,
-    liftgate_delivery: accessorials.liftgateDelivery,
-    residential_pickup: accessorials.residentialPickup,
-    residential_delivery: accessorials.residentialDelivery,
-    inside_pickup: accessorials.insidePickup,
-    inside_delivery: accessorials.insideDelivery,
-    limited_access_pickup: accessorials.limitedAccessPickup,
-    limited_access_delivery: accessorials.limitedAccessDelivery,
-    appointment_delivery: accessorials.appointmentDelivery,
-    notify_before_delivery: accessorials.notifyBeforeDelivery
-  };
-}

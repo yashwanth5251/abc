@@ -1,4 +1,4 @@
-import type { FreightEstimate, WarpQuoteResult } from "@/types/freight";
+import type { FreightEstimate, LiveQuoteResult } from "@/types/freight";
 
 export function hasValidRouting(originZip: string, destinationZip: string): boolean {
   return /^\d{5}$/.test(originZip) && /^\d{5}$/.test(destinationZip);
@@ -6,18 +6,14 @@ export function hasValidRouting(originZip: string, destinationZip: string): bool
 
 export function buildQuoteConfidence(
   estimate: Pick<FreightEstimate, "readinessScore" | "classSource" | "quoteConfidence">,
-  warpQuote: WarpQuoteResult | null,
+  liveQuote: LiveQuoteResult | null,
   routingComplete: boolean
 ): number {
-  if (warpQuote?.status === "success") {
-    if (warpQuote.quoteTier === "firm") {
-      return 96;
-    }
-
-    return 90;
+  if (liveQuote?.status === "success") {
+    return Math.max(88, Math.min(96, estimate.readinessScore - (estimate.classSource === "density" ? 2 : 0)));
   }
 
-  if (routingComplete && warpQuote?.status === "error") {
+  if (routingComplete && liveQuote?.status === "error") {
     return Math.max(52, Math.min(estimate.readinessScore - 12, 74));
   }
 
@@ -28,18 +24,14 @@ export function buildQuoteConfidence(
   return estimate.quoteConfidence;
 }
 
-export function quoteConfidenceLabel(confidence: number, warpQuote: WarpQuoteResult | null): string {
-  if (warpQuote?.status === "success" && warpQuote.quoteTier === "firm") {
-    return "Live Warp firm quote";
-  }
-
-  if (warpQuote?.status === "success") {
-    return "Live Warp quote";
+export function quoteConfidenceLabel(confidence: number, liveQuote: LiveQuoteResult | null): string {
+  if (liveQuote?.status === "success") {
+    return "Quote based on lane, weight, class, and accessorials";
   }
 
   if (confidence >= 85) {
     return "Estimate ready for review";
   }
 
-  return "Needs routing or shipment details";
+  return "Add routing details for a full quote";
 }
