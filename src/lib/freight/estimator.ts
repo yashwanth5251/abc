@@ -50,15 +50,38 @@ function buildRecommendations(
   return recommendations;
 }
 
+function buildPalletDimensionRecommendations(pallets: FreightEstimate["pallets"]) {
+  if (pallets.length <= 1) {
+    return [];
+  }
+
+  const heights = new Set(pallets.map((pallet) => pallet.palletizedHeight));
+  if (heights.size === 1) {
+    return [];
+  }
+
+  return [
+    ...pallets.map(
+      (pallet) =>
+        `Pallet ${pallet.palletIndex}: ${pallet.boxCount} cartons, ${pallet.layers} layer${pallet.layers === 1 ? "" : "s"}, ${pallet.palletizedLength} x ${pallet.palletizedWidth} x ${pallet.palletizedHeight} in`
+    ),
+    "Quote each pallet position separately when heights differ."
+  ];
+}
+
+function appendPalletRecommendations(recommendations: string[], estimate: FreightEstimate) {
+  return [...recommendations, ...buildPalletDimensionRecommendations(estimate.pallets)];
+}
+
 export function estimateShipment(input: FreightEstimatorInput): FreightEstimate {
   const palletPlan = calculatePalletPlan(input);
   const productWeight = palletPlan.totalBoxes * input.boxWeight;
   const palletWeightTotal = palletPlan.palletsRequired * input.palletWeight;
   const totalWeight = productWeight + palletWeightTotal;
-  const cubicFeet = inchesToCubicFeet(
-    palletPlan.palletizedLength,
-    palletPlan.palletizedWidth,
-    palletPlan.palletizedHeight * palletPlan.palletsRequired
+  const cubicFeet = palletPlan.pallets.reduce(
+    (total, pallet) =>
+      total + inchesToCubicFeet(pallet.palletizedLength, pallet.palletizedWidth, pallet.palletizedHeight),
+    0
   );
   const density = calculateDensity(totalWeight, cubicFeet);
   const classEstimate = estimateFreightClass({
@@ -88,6 +111,6 @@ export function estimateShipment(input: FreightEstimatorInput): FreightEstimate 
 
   return {
     ...estimate,
-    recommendations: buildRecommendations(input, estimate)
+    recommendations: appendPalletRecommendations(buildRecommendations(input, estimate), estimate)
   };
 }

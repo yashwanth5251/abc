@@ -1,4 +1,4 @@
-import type { BoxPlacement, FreightEstimatorInput, PalletLayerLayout, PalletPlan } from "@/types/freight";
+import type { BoxPlacement, FreightEstimatorInput, PalletLayerLayout, PalletPlan, PalletSummary } from "@/types/freight";
 
 type Shelf = {
   boxLength: number;
@@ -125,6 +125,33 @@ export function calculateLayerLayout(input: FreightEstimatorInput): PalletLayerL
   };
 }
 
+function buildPalletSummaries(
+  placements: BoxPlacement[],
+  input: FreightEstimatorInput,
+  footprint: Pick<PalletLayerLayout, "footprintLength" | "footprintWidth" | "overhangLength" | "overhangWidth">
+): PalletSummary[] {
+  const palletIndices = Array.from(new Set(placements.map((placement) => placement.palletIndex))).sort((a, b) => a - b);
+
+  return palletIndices.map((palletIndex) => {
+    const palletPlacements = placements.filter((placement) => placement.palletIndex === palletIndex);
+    const boxCount = palletPlacements.length;
+    const layers = Math.max(...palletPlacements.map((placement) => placement.layer));
+    const palletizedHeight = Math.min(layers * input.boxHeight, input.maxPalletHeight);
+
+    return {
+      palletIndex,
+      boxCount,
+      layers,
+      palletizedLength: footprint.footprintLength,
+      palletizedWidth: footprint.footprintWidth,
+      palletizedHeight,
+      overhangLength: footprint.overhangLength,
+      overhangWidth: footprint.overhangWidth,
+      weightLbs: boxCount * input.boxWeight + input.palletWeight
+    };
+  });
+}
+
 export function calculatePalletPlan(input: FreightEstimatorInput): PalletPlan {
   const totalBoxes = Math.ceil(input.totalUnits / input.unitsPerBox);
   const layerLayout = calculateLayerLayout(input);
@@ -133,9 +160,7 @@ export function calculatePalletPlan(input: FreightEstimatorInput): PalletPlan {
   const layersPerPallet = Math.max(maxStackableLayers, 1);
   const boxesPerPallet = boxesPerLayer * layersPerPallet;
   const palletsRequired = Math.ceil(totalBoxes / boxesPerPallet);
-  const usedLayers = Math.ceil(totalBoxes / boxesPerLayer);
   const rowsRequired = Math.ceil(totalBoxes / boxesPerLayer);
-  const visibleLayers = Math.min(usedLayers, layersPerPallet);
 
   const placements: BoxPlacement[] = [];
   let remaining = totalBoxes;
@@ -160,6 +185,9 @@ export function calculatePalletPlan(input: FreightEstimatorInput): PalletPlan {
     }
   }
 
+  const pallets = buildPalletSummaries(placements, input, layerLayout);
+  const palletizedHeight = pallets.reduce((max, pallet) => Math.max(max, pallet.palletizedHeight), 0);
+
   return {
     totalBoxes,
     boxesPerLayer,
@@ -170,9 +198,10 @@ export function calculatePalletPlan(input: FreightEstimatorInput): PalletPlan {
     palletsRequired,
     palletizedLength: layerLayout.footprintLength,
     palletizedWidth: layerLayout.footprintWidth,
-    palletizedHeight: Math.min(visibleLayers * input.boxHeight, input.maxPalletHeight),
+    palletizedHeight,
     overhangLength: layerLayout.overhangLength,
     overhangWidth: layerLayout.overhangWidth,
+    pallets,
     placements
   };
 }

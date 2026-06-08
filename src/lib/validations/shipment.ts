@@ -1,5 +1,25 @@
 import { z } from "zod";
 
+import { defaultAccessorials } from "@/lib/freight/accessorials";
+
+const zipCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{5}$/, "Enter a valid 5-digit US ZIP code");
+
+const accessorialSchema = z.object({
+  liftgatePickup: z.boolean().default(false),
+  liftgateDelivery: z.boolean().default(false),
+  residentialPickup: z.boolean().default(false),
+  residentialDelivery: z.boolean().default(false),
+  insidePickup: z.boolean().default(false),
+  insideDelivery: z.boolean().default(false),
+  limitedAccessPickup: z.boolean().default(false),
+  limitedAccessDelivery: z.boolean().default(false),
+  appointmentDelivery: z.boolean().default(false),
+  notifyBeforeDelivery: z.boolean().default(false)
+});
+
 export const shipmentInputSchema = z
   .object({
     commodityName: z.string().min(2, "Commodity name is required"),
@@ -20,7 +40,11 @@ export const shipmentInputSchema = z
     overhangAllowance: z.coerce.number().min(0).max(6).default(3),
     stackable: z.boolean().default(true),
     hazmat: z.boolean().default(false),
-    fragile: z.boolean().default(false)
+    fragile: z.boolean().default(false),
+    originZip: zipCodeSchema,
+    destinationZip: zipCodeSchema,
+    pickupDate: z.string().min(1, "Pickup date is required"),
+    accessorials: accessorialSchema.default(defaultAccessorials)
   })
   .refine((data) => data.unitsPerBox <= data.totalUnits || data.totalUnits > 0, {
     path: ["unitsPerBox"],

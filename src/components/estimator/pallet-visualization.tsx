@@ -13,15 +13,18 @@ import type { BoxPlacement } from "@/types/freight";
 export function PalletVisualization() {
   const { estimate, input } = useEstimatorStore();
   const [view, setView] = useState<"top" | "threeD">("top");
+  const [selectedPallet, setSelectedPallet] = useState(1);
   const [manualPlacements, setManualPlacements] = useState<Record<number, { x: number; y: number }>>({});
 
-  const firstPalletPlacements = useMemo(
-    () => estimate.placements.filter((placement) => placement.palletIndex === 1 && placement.layer === 1),
-    [estimate.placements]
+  const activePallet = estimate.pallets.find((pallet) => pallet.palletIndex === selectedPallet) ?? estimate.pallets[0];
+
+  const palletPlacements = useMemo(
+    () => estimate.placements.filter((placement) => placement.palletIndex === selectedPallet),
+    [estimate.placements, selectedPallet]
   );
-  const firstPalletStack = useMemo(
-    () => estimate.placements.filter((placement) => placement.palletIndex === 1),
-    [estimate.placements]
+  const firstLayerPlacements = useMemo(
+    () => palletPlacements.filter((placement) => placement.layer === 1),
+    [palletPlacements]
   );
 
   const scale = Math.min(520 / estimate.palletizedLength, 380 / estimate.palletizedWidth);
@@ -34,7 +37,7 @@ export function PalletVisualization() {
     event.preventDefault();
     const id = Number(event.dataTransfer.getData("box-id"));
     const bounds = event.currentTarget.getBoundingClientRect();
-    const box = firstPalletPlacements.find((placement) => placement.id === id);
+    const box = firstLayerPlacements.find((placement) => placement.id === id);
 
     if (!box) {
       return;
@@ -56,10 +59,25 @@ export function PalletVisualization() {
           <div>
             <CardTitle>Pallet Layout Preview</CardTitle>
             <CardDescription>
-              Top-down arrangement for pallet 1, layer 1. Drag cartons to test manual layout ideas.
+              Top-down arrangement for pallet {selectedPallet}, layer 1. Drag cartons to test manual layout ideas.
             </CardDescription>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {estimate.pallets.map((pallet) => (
+              <button
+                key={pallet.palletIndex}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs",
+                  selectedPallet === pallet.palletIndex && "bg-secondary text-secondary-foreground"
+                )}
+                onClick={() => {
+                  setSelectedPallet(pallet.palletIndex);
+                  setManualPlacements({});
+                }}
+              >
+                Pallet {pallet.palletIndex} ({pallet.boxCount})
+              </button>
+            ))}
             <button
               className={cn("rounded-full border px-3 py-1 text-xs", view === "top" && "bg-primary text-primary-foreground")}
               onClick={() => setView("top")}
@@ -76,11 +94,18 @@ export function PalletVisualization() {
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Stat label="Pallet" value={`${input.palletLength} x ${input.palletWidth}`} />
-          <Stat label="Shipment Footprint" value={`${estimate.palletizedLength} x ${estimate.palletizedWidth}`} />
+          <Stat
+            label={`Pallet ${activePallet.palletIndex} footprint`}
+            value={`${activePallet.palletizedLength} x ${activePallet.palletizedWidth}`}
+          />
           <Stat label="Carton" value={`${input.boxLength} x ${input.boxWidth} x ${input.boxHeight}`} />
           <Stat label="Layer capacity" value={estimate.boxesPerLayer} />
+          <Stat
+            label={`Pallet ${activePallet.palletIndex} height`}
+            value={`${activePallet.palletizedHeight} in (${activePallet.layers} layers)`}
+          />
         </div>
 
         {view === "top" ? (
@@ -100,7 +125,7 @@ export function PalletVisualization() {
                   height: input.palletWidth * scale
                 }}
               />
-              {firstPalletPlacements.map((placement) => (
+              {firstLayerPlacements.map((placement) => (
                 <Carton
                   key={placement.id}
                   placement={placement}
@@ -117,7 +142,7 @@ export function PalletVisualization() {
           </div>
         ) : (
           <ThreeDStack
-            placements={firstPalletStack}
+            placements={palletPlacements}
             scale={scale}
             boxHeight={input.boxHeight}
             cartonLength={input.boxLength}
@@ -125,11 +150,13 @@ export function PalletVisualization() {
             cartonHeight={input.boxHeight}
             palletLength={input.palletLength}
             palletWidth={input.palletWidth}
-            palletizedLength={estimate.palletizedLength}
-            palletizedWidth={estimate.palletizedWidth}
-            palletizedHeight={estimate.palletizedHeight}
-            overhangLength={estimate.overhangLength}
-            overhangWidth={estimate.overhangWidth}
+            palletizedLength={activePallet.palletizedLength}
+            palletizedWidth={activePallet.palletizedWidth}
+            palletizedHeight={activePallet.palletizedHeight}
+            overhangLength={activePallet.overhangLength}
+            overhangWidth={activePallet.overhangWidth}
+            palletIndex={activePallet.palletIndex}
+            boxCount={activePallet.boxCount}
           />
         )}
 
@@ -159,7 +186,9 @@ function ThreeDStack({
   palletizedWidth,
   palletizedHeight,
   overhangLength,
-  overhangWidth
+  overhangWidth,
+  palletIndex,
+  boxCount
 }: {
   placements: BoxPlacement[];
   scale: number;
@@ -174,6 +203,8 @@ function ThreeDStack({
   palletizedHeight: number;
   overhangLength: number;
   overhangWidth: number;
+  palletIndex: number;
+  boxCount: number;
 }) {
   const visiblePlacements = [...placements]
     .sort((a, b) => a.layer - b.layer || a.y - b.y || a.x - b.x)
@@ -216,10 +247,10 @@ function ThreeDStack({
 
         <g className="text-xs">
           <rect x="36" y="36" width="210" height="92" rx="12" fill="white" stroke="#d8dee8" filter="url(#softShadow)" />
-          <text x="54" y="62" fontWeight="700" fill="#111827">3D pallet display</text>
+          <text x="54" y="62" fontWeight="700" fill="#111827">Pallet {palletIndex} · {boxCount} cartons</text>
           <text x="54" y="84" fill="#64748b">Carton: {cartonLength} x {cartonWidth} x {cartonHeight} in</text>
           <text x="54" y="104" fill="#64748b">Pallet: {palletLength} x {palletWidth} in</text>
-          <text x="54" y="124" fill="#64748b">Shipment: {palletizedLength} x {palletizedWidth} x {palletizedHeight} in</text>
+          <text x="54" y="124" fill="#64748b">Dimensions: {palletizedLength} x {palletizedWidth} x {palletizedHeight} in</text>
         </g>
 
         <g filter="url(#softShadow)">

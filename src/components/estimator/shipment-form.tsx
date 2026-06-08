@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImprintIdProductLookup } from "@/components/estimator/imprintid-product-lookup";
+import { accessorialOptions } from "@/lib/freight/accessorials";
 import { defaultShipmentInput, useEstimatorStore } from "@/store/estimator-store";
 import type { FreightEstimatorInput } from "@/types/freight";
 import { shipmentInputSchema, type ShipmentFormValues, type ShipmentInputSchema } from "@/lib/validations/shipment";
@@ -109,6 +110,53 @@ export function ShipmentForm() {
       <CardContent>
         <form className="grid gap-5" onSubmit={handleSubmit(onSubmit)}>
           <ImprintIdProductLookup setValue={setValue} />
+
+          <div className="rounded-xl border bg-muted/20 p-4">
+            <div className="mb-4">
+              <h3 className="font-semibold">Lane & pickup</h3>
+              <p className="text-sm text-muted-foreground">
+                Ship-from and ship-to ZIP codes power live Warp LTL quotes and quote confidence.
+              </p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-3">
+              <Field label="Ship from ZIP" error={errors.originZip?.message}>
+                <Input {...register("originZip")} inputMode="numeric" maxLength={5} placeholder="90001" />
+              </Field>
+              <Field label="Ship to ZIP" error={errors.destinationZip?.message}>
+                <Input {...register("destinationZip")} inputMode="numeric" maxLength={5} placeholder="60601" />
+              </Field>
+              <Field label="Pickup date" error={errors.pickupDate?.message}>
+                <Input {...register("pickupDate")} type="date" />
+              </Field>
+            </div>
+          </div>
+
+          <div className="rounded-xl border bg-muted/20 p-4">
+            <div className="mb-4">
+              <h3 className="font-semibold">Accessorial requirements</h3>
+              <p className="text-sm text-muted-foreground">
+                Select any special services needed at pickup or delivery. Warp quotes are all-inclusive for many common accessorials.
+              </p>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {accessorialOptions.map((option) => (
+                <label
+                  key={option.key}
+                  className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-3 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    className="mt-1 h-4 w-4 rounded border-input"
+                    {...register(`accessorials.${option.key}`)}
+                  />
+                  <span>
+                    <span className="font-medium">{option.label}</span>
+                    <span className="mt-1 block text-muted-foreground">{option.description}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
 
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="Commodity Name" error={errors.commodityName?.message}>

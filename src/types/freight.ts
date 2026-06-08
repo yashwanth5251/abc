@@ -1,5 +1,18 @@
 export type PalletType = "STANDARD_48X40" | "CUSTOM";
 
+export type AccessorialRequirements = {
+  liftgatePickup: boolean;
+  liftgateDelivery: boolean;
+  residentialPickup: boolean;
+  residentialDelivery: boolean;
+  insidePickup: boolean;
+  insideDelivery: boolean;
+  limitedAccessPickup: boolean;
+  limitedAccessDelivery: boolean;
+  appointmentDelivery: boolean;
+  notifyBeforeDelivery: boolean;
+};
+
 export type FreightEstimatorInput = {
   commodityName: string;
   commodityCategory: string;
@@ -20,6 +33,10 @@ export type FreightEstimatorInput = {
   stackable: boolean;
   hazmat: boolean;
   fragile: boolean;
+  originZip: string;
+  destinationZip: string;
+  pickupDate: string;
+  accessorials: AccessorialRequirements;
 };
 
 export type BoxPlacement = {
@@ -44,6 +61,18 @@ export type PalletLayerLayout = {
   placements: BoxPlacement[];
 };
 
+export type PalletSummary = {
+  palletIndex: number;
+  boxCount: number;
+  layers: number;
+  palletizedLength: number;
+  palletizedWidth: number;
+  palletizedHeight: number;
+  overhangLength: number;
+  overhangWidth: number;
+  weightLbs: number;
+};
+
 export type PalletPlan = {
   totalBoxes: number;
   boxesPerLayer: number;
@@ -57,6 +86,7 @@ export type PalletPlan = {
   palletizedHeight: number;
   overhangLength: number;
   overhangWidth: number;
+  pallets: PalletSummary[];
   placements: BoxPlacement[];
 };
 
@@ -73,4 +103,20 @@ export type FreightEstimate = PalletPlan & {
   costEstimateLow: number;
   costEstimateHigh: number;
   recommendations: string[];
+};
+
+export type WarpQuoteResult = {
+  status: "success" | "error";
+  quoteId?: string;
+  priceUsd?: number;
+  transitDays?: number;
+  pickupDate?: string;
+  deliveryDate?: string;
+  expiresAt?: string;
+  quoteTier?: string;
+  bookingUrl?: string;
+  includedAccessorials?: string[];
+  laneId?: string;
+  message?: string;
+  source: "warp";
 };
