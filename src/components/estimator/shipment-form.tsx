@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download, RotateCcw, Save } from "lucide-react";
+import { Download, Save } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { ImprintIdProductLookup } from "@/components/estimator/imprintid-product-lookup";
 import { CommodityCatalogPicker } from "@/components/estimator/commodity-catalog-picker";
 import { accessorialOptions } from "@/lib/freight/accessorials";
-import { defaultShipmentInput, useEstimatorStore } from "@/store/estimator-store";
+import { useEstimatorStore } from "@/store/estimator-store";
 import type { FreightEstimatorInput } from "@/types/freight";
 import { shipmentInputSchema, type ShipmentFormValues, type ShipmentInputSchema } from "@/lib/validations/shipment";
 
@@ -35,18 +35,34 @@ function Field({
   );
 }
 
+function emptyNumeric(value: number | undefined) {
+  return value && value > 0 ? value : undefined;
+}
+
+function toFormDefaults(input: FreightEstimatorInput): ShipmentFormValues {
+  return {
+    ...input,
+    totalUnits: emptyNumeric(input.totalUnits),
+    unitsPerBox: emptyNumeric(input.unitsPerBox),
+    boxLength: emptyNumeric(input.boxLength),
+    boxWidth: emptyNumeric(input.boxWidth),
+    boxHeight: emptyNumeric(input.boxHeight),
+    boxWeight: emptyNumeric(input.boxWeight),
+    freightClass: input.freightClass ?? ""
+  };
+}
+
 export function ShipmentForm() {
-  const { input, setInput, resetExample } = useEstimatorStore();
+  const { input, setInput } = useEstimatorStore();
   const {
     register,
     handleSubmit,
-    reset,
     watch,
     setValue,
     formState: { errors }
   } = useForm<ShipmentFormValues, unknown, ShipmentInputSchema>({
     resolver: zodResolver(shipmentInputSchema),
-    defaultValues: input,
+    defaultValues: toFormDefaults(input),
     mode: "onChange"
   });
 
@@ -61,16 +77,15 @@ export function ShipmentForm() {
     return () => subscription.unsubscribe();
   }, [setInput, watch]);
 
-  const palletType = watch("palletType");
   const commodityCatalogId = watch("commodityCatalogId");
 
   useEffect(() => {
-    if (palletType === "STANDARD_48X40") {
-      setValue("palletLength", 48, { shouldValidate: true });
-      setValue("palletWidth", 40, { shouldValidate: true });
-      setValue("palletWeight", 20, { shouldValidate: true });
-    }
-  }, [palletType, setValue]);
+    setValue("palletType", "STANDARD_48X40", { shouldValidate: true });
+    setValue("palletLength", 48, { shouldValidate: true });
+    setValue("palletWidth", 40, { shouldValidate: true });
+    setValue("palletWeight", 20, { shouldValidate: true });
+    setValue("maxPalletHeight", 96, { shouldValidate: true });
+  }, [setValue]);
 
   function onSubmit(data: ShipmentInputSchema) {
     setInput(data as FreightEstimatorInput);
@@ -78,11 +93,6 @@ export function ShipmentForm() {
 
   function saveTemplate() {
     window.localStorage.setItem("pallet-freight-template", JSON.stringify(watch()));
-  }
-
-  function loadExample() {
-    reset(defaultShipmentInput);
-    resetExample();
   }
 
   return (
@@ -94,10 +104,6 @@ export function ShipmentForm() {
             <CardDescription>Enter carton, commodity, and pallet constraints for an LTL-ready estimate.</CardDescription>
           </div>
           <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={loadExample}>
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Example
-            </Button>
             <Button type="button" variant="outline" size="sm" onClick={saveTemplate}>
               <Save className="mr-2 h-4 w-4" />
               Save Template
@@ -118,12 +124,12 @@ export function ShipmentForm() {
             <div className="mb-4">
               <h3 className="font-semibold">Lane & pickup</h3>
               <p className="text-sm text-muted-foreground">
-                Ship-from and ship-to ZIP codes are used to calculate lane distance and linehaul pricing.
+                Ship-from and ship-to ZIP codes are used to calculate lane distance and estimated linehaul cost.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               <Field label="Ship from ZIP" error={errors.originZip?.message}>
-                <Input {...register("originZip")} inputMode="numeric" maxLength={5} placeholder="90001" />
+                <Input {...register("originZip")} inputMode="numeric" maxLength={5} placeholder="20109" />
               </Field>
               <Field label="Ship to ZIP" error={errors.destinationZip?.message}>
                 <Input {...register("destinationZip")} inputMode="numeric" maxLength={5} placeholder="60601" />
@@ -131,6 +137,27 @@ export function ShipmentForm() {
               <Field label="Pickup date" error={errors.pickupDate?.message}>
                 <Input {...register("pickupDate")} type="date" />
               </Field>
+            </div>
+          </div>
+
+          <div className="rounded-xl border bg-muted/20 p-4">
+            <div className="mb-4">
+              <h3 className="font-semibold">Fixed pallet settings</h3>
+              <p className="text-sm text-muted-foreground">Standard 48 x 40 pallet with fixed tare weight and max stack height.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border bg-background px-3 py-2 text-sm">
+                <div className="text-xs text-muted-foreground">Pallet size</div>
+                <div className="font-medium">48 x 40 in</div>
+              </div>
+              <div className="rounded-lg border bg-background px-3 py-2 text-sm">
+                <div className="text-xs text-muted-foreground">Pallet weight</div>
+                <div className="font-medium">20 lbs</div>
+              </div>
+              <div className="rounded-lg border bg-background px-3 py-2 text-sm">
+                <div className="text-xs text-muted-foreground">Max pallet height</div>
+                <div className="font-medium">96 in</div>
+              </div>
             </div>
           </div>
 
@@ -163,14 +190,14 @@ export function ShipmentForm() {
 
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="Description" error={errors.commodityName?.message}>
-              <Input {...register("commodityName")} placeholder="Bottles, Cups, or Tumblers" />
+              <Input {...register("commodityName")} placeholder="Enter product description" />
             </Field>
             <Field label="Category" error={errors.commodityCategory?.message}>
-              <Input {...register("commodityCategory")} placeholder="Drinkware" />
+              <Input {...register("commodityCategory")} placeholder="Enter category" />
             </Field>
             <Field label="NMFC / Class override">
               <div className="grid grid-cols-2 gap-2">
-                <Input {...register("nmfcCode")} placeholder="028670-07" />
+                <Input {...register("nmfcCode")} placeholder="NMFC code" />
                 <Input {...register("freightClass")} type="number" step="0.5" placeholder="Auto" />
               </div>
               <p className="text-xs text-muted-foreground">Leave class blank to use density-based NMFC rating.</p>
@@ -179,67 +206,44 @@ export function ShipmentForm() {
 
           <div className="grid gap-4 md:grid-cols-4">
             <Field label="Total Units" error={errors.totalUnits?.message}>
-              <Input {...register("totalUnits")} type="number" />
+              <Input {...register("totalUnits")} type="number" placeholder="0" />
             </Field>
             <Field label="Units Per Box" error={errors.unitsPerBox?.message}>
-              <Input {...register("unitsPerBox")} type="number" />
+              <Input {...register("unitsPerBox")} type="number" placeholder="0" />
             </Field>
             <Field label="Box Weight (lbs)" error={errors.boxWeight?.message}>
-              <Input {...register("boxWeight")} type="number" step="0.1" />
-            </Field>
-            <Field label="Pallet Weight (lbs)" error={errors.palletWeight?.message}>
-              <Input {...register("palletWeight")} type="number" step="0.1" />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-4">
-            <Field label="Box Length (in)" error={errors.boxLength?.message}>
-              <Input {...register("boxLength")} type="number" step="0.1" />
-            </Field>
-            <Field label="Box Width (in)" error={errors.boxWidth?.message}>
-              <Input {...register("boxWidth")} type="number" step="0.1" />
-            </Field>
-            <Field label="Box Height (in)" error={errors.boxHeight?.message}>
-              <Input {...register("boxHeight")} type="number" step="0.1" />
-            </Field>
-            <Field label="Max Pallet Height (in)" error={errors.maxPalletHeight?.message}>
-              <Input {...register("maxPalletHeight")} type="number" step="0.1" />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-5">
-            <Field label="Pallet Type">
-              <select
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                {...register("palletType")}
-              >
-                <option value="STANDARD_48X40">Standard 48x40 pallet</option>
-                <option value="CUSTOM">Custom pallet</option>
-              </select>
-            </Field>
-            <Field label="Pallet Length (in)" error={errors.palletLength?.message}>
-              <Input {...register("palletLength")} type="number" step="0.1" disabled={palletType === "STANDARD_48X40"} />
-            </Field>
-            <Field label="Pallet Width (in)" error={errors.palletWidth?.message}>
-              <Input {...register("palletWidth")} type="number" step="0.1" disabled={palletType === "STANDARD_48X40"} />
+              <Input {...register("boxWeight")} type="number" step="0.1" placeholder="0" />
             </Field>
             <Field label="Overhang Allowance (in)" error={errors.overhangAllowance?.message}>
               <Input {...register("overhangAllowance")} type="number" step="0.1" min="0" max="6" />
             </Field>
-            <div className="grid gap-3 rounded-lg border bg-muted/40 p-4">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="h-4 w-4 rounded border-input" {...register("stackable")} />
-                Stackable
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="h-4 w-4 rounded border-input" {...register("hazmat")} />
-                Hazmat
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="h-4 w-4 rounded border-input" {...register("fragile")} />
-                Fragile
-              </label>
-            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            <Field label="Box Length (in)" error={errors.boxLength?.message}>
+              <Input {...register("boxLength")} type="number" step="0.1" placeholder="0" />
+            </Field>
+            <Field label="Box Width (in)" error={errors.boxWidth?.message}>
+              <Input {...register("boxWidth")} type="number" step="0.1" placeholder="0" />
+            </Field>
+            <Field label="Box Height (in)" error={errors.boxHeight?.message}>
+              <Input {...register("boxHeight")} type="number" step="0.1" placeholder="0" />
+            </Field>
+          </div>
+
+          <div className="grid gap-3 rounded-lg border bg-muted/40 p-4 sm:grid-cols-3">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="h-4 w-4 rounded border-input" {...register("stackable")} />
+              Stackable
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="h-4 w-4 rounded border-input" {...register("hazmat")} />
+              Hazmat
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="h-4 w-4 rounded border-input" {...register("fragile")} />
+              Fragile
+            </label>
           </div>
 
           <Button type="submit" className="w-full md:w-auto">

@@ -17,6 +17,7 @@ export function PalletVisualization() {
   const [manualPlacements, setManualPlacements] = useState<Record<number, { x: number; y: number }>>({});
 
   const activePallet = estimate.pallets.find((pallet) => pallet.palletIndex === selectedPallet) ?? estimate.pallets[0];
+  const hasLayout = estimate.pallets.length > 0 && estimate.palletizedLength > 0 && estimate.palletizedWidth > 0;
 
   const palletPlacements = useMemo(
     () => estimate.placements.filter((placement) => placement.palletIndex === selectedPallet),
@@ -27,7 +28,7 @@ export function PalletVisualization() {
     [palletPlacements]
   );
 
-  const scale = Math.min(520 / estimate.palletizedLength, 380 / estimate.palletizedWidth);
+  const scale = hasLayout ? Math.min(520 / estimate.palletizedLength, 380 / estimate.palletizedWidth) : 1;
   const shipmentWidthPx = estimate.palletizedLength * scale;
   const shipmentHeightPx = estimate.palletizedWidth * scale;
   const palletOffsetX = Math.max((estimate.palletizedLength - input.palletLength) / 2, 0) * scale;
@@ -94,6 +95,12 @@ export function PalletVisualization() {
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
+        {!hasLayout || !activePallet ? (
+          <div className="rounded-xl border border-dashed bg-muted/20 p-8 text-center text-sm text-muted-foreground">
+            Enter shipment details and calculate to preview pallet layout.
+          </div>
+        ) : (
+          <>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Stat label="Pallet" value={`${input.palletLength} x ${input.palletWidth}`} />
           <Stat
@@ -168,6 +175,8 @@ export function PalletVisualization() {
             Multi-pallet ready
           </Badge>
         </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import { createEmptyEstimate } from "@/lib/freight/empty-estimate";
 import { estimateShipment } from "@/lib/freight/estimator";
 import { defaultAccessorials } from "@/lib/freight/accessorials";
 import type { FreightEstimate, FreightEstimatorInput, LiveQuoteResult } from "@/types/freight";
@@ -10,18 +11,18 @@ function defaultPickupDate(): string {
   return date.toISOString().slice(0, 10);
 }
 
-export const defaultShipmentInput: FreightEstimatorInput = {
-  commodityCatalogId: "bottles-cups-tumblers",
-  commodityName: "Bottles, Cups, or Tumblers",
-  commodityCategory: "Drinkware",
-  nmfcCode: "028670-07",
+export const emptyShipmentInput: FreightEstimatorInput = {
+  commodityCatalogId: undefined,
+  commodityName: "",
+  commodityCategory: "",
+  nmfcCode: "",
   freightClass: undefined,
-  totalUnits: 500,
-  unitsPerBox: 50,
-  boxLength: 24,
-  boxWidth: 16,
-  boxHeight: 16,
-  boxWeight: 38,
+  totalUnits: 0,
+  unitsPerBox: 0,
+  boxLength: 0,
+  boxWidth: 0,
+  boxHeight: 0,
+  boxWeight: 0,
   palletType: "STANDARD_48X40",
   palletLength: 48,
   palletWidth: 40,
@@ -31,11 +32,14 @@ export const defaultShipmentInput: FreightEstimatorInput = {
   stackable: true,
   hazmat: false,
   fragile: false,
-  originZip: "90001",
-  destinationZip: "60601",
+  originZip: "20109",
+  destinationZip: "",
   pickupDate: defaultPickupDate(),
   accessorials: defaultAccessorials
 };
+
+/** @deprecated Use emptyShipmentInput for blank forms. */
+export const defaultShipmentInput = emptyShipmentInput;
 
 type LiveQuotePayload = {
   input: FreightEstimatorInput;
@@ -48,7 +52,7 @@ type EstimatorStore = {
   liveQuote: LiveQuoteResult | null;
   liveQuoteStatus: "idle" | "loading" | "success" | "error";
   setInput: (input: FreightEstimatorInput) => void;
-  resetExample: () => void;
+  resetForm: () => void;
   refreshLiveQuote: (
     payload: LiveQuotePayload | null,
     status?: EstimatorStore["liveQuoteStatus"],
@@ -59,8 +63,8 @@ type EstimatorStore = {
 let latestQuoteRequestId = 0;
 
 export const useEstimatorStore = create<EstimatorStore>((set, get) => ({
-  input: defaultShipmentInput,
-  estimate: estimateShipment(defaultShipmentInput),
+  input: emptyShipmentInput,
+  estimate: createEmptyEstimate(),
   liveQuote: null,
   liveQuoteStatus: "idle",
   setInput: (input) =>
@@ -68,10 +72,10 @@ export const useEstimatorStore = create<EstimatorStore>((set, get) => ({
       input,
       estimate: estimateShipment(input)
     }),
-  resetExample: () =>
+  resetForm: () =>
     set({
-      input: defaultShipmentInput,
-      estimate: estimateShipment(defaultShipmentInput),
+      input: emptyShipmentInput,
+      estimate: createEmptyEstimate(),
       liveQuote: null,
       liveQuoteStatus: "idle"
     }),

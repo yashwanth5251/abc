@@ -42,8 +42,8 @@ export const shipmentInputSchema = z
     stackable: z.boolean().default(true),
     hazmat: z.boolean().default(false),
     fragile: z.boolean().default(false),
-    originZip: zipCodeSchema,
-    destinationZip: zipCodeSchema,
+    originZip: zipCodeSchema.default("20109"),
+    destinationZip: z.union([zipCodeSchema, z.literal("")]).default(""),
     pickupDate: z.string().min(1, "Pickup date is required"),
     accessorials: accessorialSchema.default(defaultAccessorials)
   })

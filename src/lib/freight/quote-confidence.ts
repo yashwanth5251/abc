@@ -1,7 +1,11 @@
 import type { FreightEstimate, LiveQuoteResult } from "@/types/freight";
 
-export function hasValidRouting(originZip: string, destinationZip: string): boolean {
-  return /^\d{5}$/.test(originZip) && /^\d{5}$/.test(destinationZip);
+export function hasValidOrigin(originZip: string): boolean {
+  return /^\d{5}$/.test(originZip);
+}
+
+export function hasValidRouting(originZip: string, destinationZip?: string): boolean {
+  return hasValidOrigin(originZip) && /^\d{5}$/.test(destinationZip ?? "");
 }
 
 export function buildQuoteConfidence(

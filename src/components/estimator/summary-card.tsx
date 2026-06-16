@@ -22,7 +22,7 @@ export function SummaryCard() {
 
   const rows = [
     ["Ship from", input.originZip],
-    ["Ship to", input.destinationZip],
+    ["Ship to", input.destinationZip || "—"],
     ["Pickup date", input.pickupDate],
     ["NMFC", input.nmfcCode ?? "—"],
     ["Total pallets", estimate.palletsRequired],
@@ -53,7 +53,9 @@ export function SummaryCard() {
           ]
         ]),
     ["Overhang used", `${formatNumber(estimate.overhangLength, 1)} in length / ${formatNumber(estimate.overhangWidth, 1)} in width`],
-    ["Shipment weight", `${formatNumber(estimate.totalWeight)} lbs`],
+    ["Product weight", `${formatNumber(estimate.productWeight)} lbs`],
+    ["Pallet weight", `${formatNumber(estimate.palletWeightTotal)} lbs (${input.palletWeight} lbs x ${estimate.palletsRequired || 0})`],
+    ["Total shipment weight", `${formatNumber(estimate.totalWeight)} lbs`],
     ["Density", `${formatNumber(estimate.density, 2)} lbs/ft³`],
     [
       "Accessorials",
@@ -117,7 +119,9 @@ export function SummaryCard() {
           ) : liveQuote?.status === "error" ? (
             <p className="mt-3 text-sm text-destructive">{liveQuote.message}</p>
           ) : !routingComplete ? (
-            <p className="mt-3 text-sm text-muted-foreground">Enter ship-from and ship-to ZIP codes to calculate a quote.</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Enter ship-from and ship-to ZIP codes to calculate estimated linehaul cost.
+            </p>
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">
               Estimated range: ${formatNumber(estimate.costEstimateLow)}-${formatNumber(estimate.costEstimateHigh)}

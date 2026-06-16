@@ -5,10 +5,17 @@ export async function requestLiveQuote(
   input: FreightEstimatorInput,
   estimate: FreightEstimate
 ): Promise<LiveQuoteResult> {
-  if (!/^\d{5}$/.test(input.originZip) || !/^\d{5}$/.test(input.destinationZip)) {
+  if (!/^\d{5}$/.test(input.originZip)) {
     return {
       status: "error",
-      message: "Enter valid 5-digit origin and destination ZIP codes to calculate a quote."
+      message: "Enter a valid 5-digit ship-from ZIP code to calculate a quote."
+    };
+  }
+
+  if (!/^\d{5}$/.test(input.destinationZip ?? "")) {
+    return {
+      status: "error",
+      message: "Linehaul quote requires a destination ZIP code."
     };
   }
 
