@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listSelectedAccessorials } from "@/lib/freight/accessorials";
 import { buildQuoteConfidence, hasValidRouting, quoteConfidenceLabel } from "@/lib/freight/quote-confidence";
+import { applyQuoteMarkupRange, applyQuoteMarkupRangeFromBounds } from "@/lib/freight/quote-markup";
 import { formatNumber } from "@/lib/utils";
 import { useEstimatorStore } from "@/store/estimator-store";
 
@@ -19,6 +20,8 @@ export function SummaryCard() {
   const quoteConfidence = buildQuoteConfidence(estimate, liveQuote, routingComplete);
   const confidenceLabel = quoteConfidenceLabel(quoteConfidence, liveQuote);
   const isInitialLoad = liveQuoteStatus === "loading" && !liveQuote?.priceUsd;
+  const priceRange = liveQuote?.priceUsd ? applyQuoteMarkupRange(liveQuote.priceUsd) : null;
+  const fallbackRange = applyQuoteMarkupRangeFromBounds(estimate.costEstimateLow, estimate.costEstimateHigh);
 
   const rows = [
     ["Ship from", input.originZip],
@@ -101,10 +104,23 @@ export function SummaryCard() {
             </p>
           ) : null}
           {liveQuote?.status === "success" && liveQuote.priceUsd ? (
-            <div className="mt-4 space-y-2 rounded-lg border bg-background p-4">
+            <div className="mt-4 space-y-4 rounded-lg border-2 border-primary/20 bg-background p-4">
+              {liveQuote.transitDays ? (
+                <div className="rounded-lg bg-primary/10 px-4 py-3 text-center">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Estimated transit time</p>
+                  <p className="mt-1 text-3xl font-bold text-primary">
+                    {liveQuote.transitDays} business day{liveQuote.transitDays === 1 ? "" : "s"}
+                  </p>
+                  {liveQuote.deliveryDate ? (
+                    <p className="mt-1 text-sm font-semibold text-foreground">Delivery by {liveQuote.deliveryDate}</p>
+                  ) : null}
+                </div>
+              ) : null}
               <div>
-                <p className="text-sm text-muted-foreground">Estimated linehaul</p>
-                <p className="text-2xl font-bold">${formatNumber(liveQuote.priceUsd, 2)}</p>
+                <p className="text-sm text-muted-foreground">Estimated price</p>
+                <p className="text-3xl font-bold text-foreground">
+                  ${formatNumber(priceRange!.low, 2)} – ${formatNumber(priceRange!.high, 2)}
+                </p>
               </div>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
@@ -112,8 +128,6 @@ export function SummaryCard() {
                   {input.originZip} → {input.destinationZip}
                 </span>
                 {liveQuote.laneMiles ? <span>{formatNumber(liveQuote.laneMiles)} mi</span> : null}
-                {liveQuote.transitDays ? <span>{liveQuote.transitDays} transit days</span> : null}
-                {liveQuote.deliveryDate ? <span>Delivery {liveQuote.deliveryDate}</span> : null}
               </div>
             </div>
           ) : liveQuote?.status === "error" ? (
@@ -124,7 +138,7 @@ export function SummaryCard() {
             </p>
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">
-              Estimated range: ${formatNumber(estimate.costEstimateLow)}-${formatNumber(estimate.costEstimateHigh)}
+              Estimated range: ${formatNumber(fallbackRange.low, 2)}–${formatNumber(fallbackRange.high, 2)}
             </p>
           )}
         </div>
