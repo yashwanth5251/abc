@@ -84,7 +84,7 @@ export function ShipmentForm() {
     setValue("palletLength", 48, { shouldValidate: true });
     setValue("palletWidth", 40, { shouldValidate: true });
     setValue("palletWeight", 20, { shouldValidate: true });
-    setValue("maxPalletHeight", 96, { shouldValidate: true });
+    setValue("maxPalletHeight", 90, { shouldValidate: true });
   }, [setValue]);
 
   function onSubmit(data: ShipmentInputSchema) {
@@ -156,7 +156,7 @@ export function ShipmentForm() {
               </div>
               <div className="rounded-lg border bg-background px-3 py-2 text-sm">
                 <div className="text-xs text-muted-foreground">Max pallet height</div>
-                <div className="font-medium">96 in</div>
+                <div className="font-medium">90 in</div>
               </div>
             </div>
           </div>

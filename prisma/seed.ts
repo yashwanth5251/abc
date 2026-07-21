@@ -60,7 +60,7 @@ async function main() {
       type: "STANDARD_48X40",
       lengthIn: 48,
       widthIn: 40,
-      heightLimitIn: 96,
+      heightLimitIn: 90,
       weightLbs: 20,
       maxWeightLbs: 2500
     }

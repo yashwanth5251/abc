@@ -37,7 +37,7 @@ export const shipmentInputSchema = z
     palletLength: z.coerce.number().positive(),
     palletWidth: z.coerce.number().positive(),
     palletWeight: z.coerce.number().nonnegative().default(20),
-    maxPalletHeight: z.coerce.number().positive().default(96),
+    maxPalletHeight: z.coerce.number().positive().default(90),
     overhangAllowance: z.coerce.number().min(0).max(6).default(3),
     stackable: z.boolean().default(true),
     hazmat: z.boolean().default(false),

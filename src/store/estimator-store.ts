@@ -27,7 +27,7 @@ export const emptyShipmentInput: FreightEstimatorInput = {
   palletLength: 48,
   palletWidth: 40,
   palletWeight: 20,
-  maxPalletHeight: 96,
+  maxPalletHeight: 90,
   overhangAllowance: 3,
   stackable: true,
   hazmat: false,
