@@ -1,4 +1,3 @@
-"use client";
 
 import { Boxes, Move3d } from "lucide-react";
 import type { DragEvent, ReactNode } from "react";

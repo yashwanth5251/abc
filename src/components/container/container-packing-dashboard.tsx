@@ -1,4 +1,3 @@
-"use client";
 
 import { ClipboardList, Container, Layers3 } from "lucide-react";
 import type { ReactNode } from "react";

@@ -1,8 +1,5 @@
-"use client";
-
 import { Box, Container, Truck } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -13,7 +10,7 @@ const links = [
 ];
 
 export function AppNav() {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
 
   return (
     <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur">
@@ -36,7 +33,7 @@ export function AppNav() {
             return (
               <Link
                 key={link.href}
-                href={link.href}
+                to={link.href}
                 className={cn(
                   "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition",
                   active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -60,7 +57,7 @@ export function AppNav() {
           return (
             <Link
               key={link.href}
-              href={link.href}
+              to={link.href}
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition",
                 active ? "bg-primary text-primary-foreground" : "border bg-background text-muted-foreground"

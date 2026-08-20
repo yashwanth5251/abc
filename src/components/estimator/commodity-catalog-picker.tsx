@@ -1,4 +1,3 @@
-"use client";
 
 import type { UseFormSetValue } from "react-hook-form";
 

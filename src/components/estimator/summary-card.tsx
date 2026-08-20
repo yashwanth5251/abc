@@ -1,4 +1,3 @@
-"use client";
 
 import { AlertTriangle, CheckCircle2, Loader2, MapPin, Package, Scale, Truck } from "lucide-react";
 import type { ReactNode } from "react";

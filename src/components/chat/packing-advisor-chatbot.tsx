@@ -1,4 +1,3 @@
-"use client";
 
 import { Bot, Loader2, MessageSquare, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

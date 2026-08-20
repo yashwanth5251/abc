@@ -9,8 +9,7 @@ async function fetchImprintIdHtml(url: string) {
       "User-Agent": "Mozilla/5.0 (compatible; PalletFreightEstimator/1.0)",
       Accept: "text/html,application/xhtml+xml"
     },
-    cache: "no-store",
-    next: { revalidate: 0 }
+    cache: "no-store"
   });
 
   if (!response.ok) {

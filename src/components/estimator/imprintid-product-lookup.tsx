@@ -1,4 +1,3 @@
-"use client";
 
 import { ExternalLink, Loader2, Search } from "lucide-react";
 import { useState } from "react";

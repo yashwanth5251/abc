@@ -4,8 +4,9 @@ A modern full-stack LTL shipment estimator for pallet planning, freight-class ap
 
 ## Stack
 
-- Next.js 14, TypeScript, Tailwind CSS, shadcn/ui-style components
-- Node.js API routes
+- React 18 (Vite), TypeScript, Tailwind CSS, shadcn/ui-style components
+- Express API server
+- React Router for client routing
 - PostgreSQL and Prisma ORM
 - Zustand state management
 - React Hook Form and Zod validation
