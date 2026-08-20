@@ -10,7 +10,7 @@ import { listImprintIdCatalog } from "../src/lib/imprintid/catalog";
 import { lookupImprintIdProduct } from "../src/lib/imprintid/lookup";
 import { buildPackingAdvice } from "../src/lib/packing-advisor/advise";
 import { formatProductDimensions } from "../src/lib/packing-advisor/box-engine";
-import { prisma } from "../src/lib/prisma";
+import { getPrisma } from "../src/lib/prisma";
 import { shipmentInputSchema } from "../src/lib/validations/shipment";
 
 const packingAdvisorSchema = z.object({
@@ -97,7 +97,7 @@ export function registerApiRoutes(app: Express) {
 
   app.get("/api/shipments", async (_req: Request, res: Response) => {
     try {
-      const shipments = await prisma.shipment.findMany({
+      const shipments = await getPrisma().shipment.findMany({
         orderBy: { createdAt: "desc" },
         take: 25
       });
@@ -119,7 +119,7 @@ export function registerApiRoutes(app: Express) {
     try {
       const input = parsed.data;
       const estimate = estimateShipment(input);
-      const shipment = await prisma.shipment.create({
+      const shipment = await getPrisma().shipment.create({
         data: {
           commodityName: input.commodityName,
           commodityCategory: input.commodityCategory,

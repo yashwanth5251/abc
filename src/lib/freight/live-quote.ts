@@ -21,7 +21,7 @@ export async function requestLiveQuote(
 
   const rating = estimateLtlLinehaul({
     originZip: input.originZip,
-    destinationZip: input.destinationZip,
+    destinationZip: input.destinationZip as string,
     pickupDate: input.pickupDate,
     totalWeightLbs: estimate.totalWeight,
     freightClass: estimate.estimatedFreightClass,

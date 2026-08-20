@@ -3,6 +3,8 @@ import { create } from "zustand";
 import { createEmptyEstimate } from "@/lib/freight/empty-estimate";
 import { estimateShipment } from "@/lib/freight/estimator";
 import { defaultAccessorials } from "@/lib/freight/accessorials";
+import { requestLiveQuote } from "@/lib/freight/live-quote";
+import { buildQuoteConfidence, hasValidRouting } from "@/lib/freight/quote-confidence";
 import type { FreightEstimate, FreightEstimatorInput, LiveQuoteResult } from "@/types/freight";
 
 function defaultPickupDate(): string {
@@ -94,40 +96,25 @@ export const useEstimatorStore = create<EstimatorStore>((set, get) => ({
     }
 
     try {
-      const response = await fetch("/api/quote/live", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload.input)
-      });
-
-      if (activeRequestId !== latestQuoteRequestId) {
-        return;
-      }
-
-      if (!response.ok) {
-        set({
-          liveQuote: {
-            status: "error",
-            message: "Unable to calculate quote for this lane."
-          },
-          liveQuoteStatus: "error"
-        });
-        return;
-      }
-
-      const data = (await response.json()) as {
-        estimate: FreightEstimate;
-        liveQuote: LiveQuoteResult;
-      };
+      // Quote engine is pure math — run client-side so Vercel SPA works without API.
+      const estimate = estimateShipment(payload.input);
+      const liveQuote = await requestLiveQuote(payload.input, estimate);
+      const routingComplete = hasValidRouting(payload.input.originZip, payload.input.destinationZip);
+      const quoteConfidence = buildQuoteConfidence(estimate, liveQuote, routingComplete);
 
       if (activeRequestId !== latestQuoteRequestId) {
         return;
       }
 
       set({
-        estimate: data.estimate,
-        liveQuote: data.liveQuote,
-        liveQuoteStatus: data.liveQuote.status === "success" ? "success" : "error"
+        estimate: {
+          ...estimate,
+          quoteConfidence,
+          costEstimateLow: liveQuote.priceUsd ?? estimate.costEstimateLow,
+          costEstimateHigh: liveQuote.priceUsd ?? estimate.costEstimateHigh
+        },
+        liveQuote,
+        liveQuoteStatus: liveQuote.status === "success" ? "success" : "error"
       });
     } catch {
       if (activeRequestId !== latestQuoteRequestId) {
